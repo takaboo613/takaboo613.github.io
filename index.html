@@ -2,625 +2,332 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>問題集カウントダウン</title>
   <style>
-    :root {
-      --bg: #f5f6f8;
-      --card: #ffffff;
-      --text: #1c1e21;
-      --sub: #65676b;
-      --border: #e4e6eb;
-      --accent: #111111;
-      --accent-text: #ffffff;
-      --pill-bg: #f0f2f5;
-      --danger: #d93025;
-      --warn: #b26a00;
-    }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
     body {
       margin: 0;
       padding: 16px 14px 48px;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: #f4f5f7;
+      color: #1c1e21;
     }
-    .container {
+    .wrap {
       max-width: 560px;
       margin: 0 auto;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
     h1 {
       font-size: 20px;
-      margin: 0;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      margin: 0 0 14px;
     }
-    .add-box {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e5ea;
       border-radius: 14px;
       padding: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+    .row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 8px;
     }
-    .add-box input[type="text"] {
-      flex: 1 1 180px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
-      background: #ffffff;
+    .row:last-child {
+      margin-bottom: 0;
     }
-    .add-box input[type="number"] {
-      width: 96px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
-      background: #ffffff;
-    }
-    .add-due-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--sub);
-    }
-    .add-due-row input[type="date"] {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      padding: 9px 10px;
+      border: 1px solid #d0d5dd;
+      border-radius: 9px;
       font-size: 14px;
-      color: var(--text);
       background: #ffffff;
-      outline: none;
+      color: #1c1e21;
     }
-    .add-box button.add-btn {
-      padding: 10px 16px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 10px;
+    input[type="text"].title-in {
+      flex: 1 1 170px;
+    }
+    input[type="number"].num-in {
+      width: 92px;
+    }
+    .btn {
+      padding: 9px 14px;
+      border: 1px solid #111111;
+      border-radius: 9px;
+      background: #111111;
+      color: #ffffff;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .btn.sub {
+      background: #f0f2f5;
+      color: #1c1e21;
+      border-color: #d0d5dd;
+    }
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 12px;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e5ea;
+      border-radius: 14px;
       padding: 14px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .title {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-    .delete-btn {
-      background: none;
-      border: none;
-      color: var(--sub);
-      font-size: 13px;
-      padding: 2px 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .due-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .due-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--sub);
-    }
-    .due-input {
-      padding: 4px 8px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--text);
-      background: #f8f9fb;
-      outline: none;
-    }
-    .clear-due-btn {
-      background: none;
-      border: none;
-      color: var(--sub);
-      font-size: 12px;
-      padding: 2px 4px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .days-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--text);
-    }
-    .days-badge.urgent {
-      background: #fff4e5;
-      color: var(--warn);
-    }
-    .days-badge.overdue {
-      background: #fce8e6;
-      color: var(--danger);
-    }
-    .count-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .count-display {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .remain-label {
-      font-size: 13px;
-      color: var(--sub);
-    }
-    .remain-num {
-      font-size: 32px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-    }
-    .total-num {
-      font-size: 13px;
-      color: var(--sub);
-    }
-    .btn-group {
-      display: flex;
-      gap: 8px;
-    }
-    .step-btn {
-      border: 1px solid var(--border);
-      background: var(--pill-bg);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .step-btn.minus {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      padding: 10px 18px;
-    }
-    .step-btn:active {
-      transform: scale(0.97);
-    }
-    .progress-bar {
-      width: 100%;
-      height: 6px;
-      background: var(--pill-bg);
-      border-radius: 999px;
-      overflow: hidden;
       margin-bottom: 12px;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.2s ease;
-    }
-    .memo-area {
-      background: #f8f9fb;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .last-record {
+    .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      color: var(--sub);
       gap: 8px;
+      margin-bottom: 8px;
     }
-    .last-badge {
-      display: inline-block;
-      background: #e9ecef;
-      color: #212529;
+    .book-name {
+      font-size: 16px;
       font-weight: 700;
+    }
+    .due-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: #eef1f5;
+      color: #1c1e21;
       padding: 2px 8px;
-      border-radius: 6px;
+      border-radius: 999px;
       font-size: 12px;
-      margin-right: 6px;
+      font-weight: 700;
     }
-    .last-text {
-      color: var(--text);
-      font-weight: 600;
+    .badge.warn {
+      background: #fff3cd;
+      color: #856404;
     }
-    .memo-input-row {
+    .badge.over {
+      background: #f8d7da;
+      color: #842029;
+    }
+    .count-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .remain {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 0 4px;
+    }
+    .bar-bg {
+      height: 6px;
+      background: #eceff3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #111111;
+    }
+    .memo-box {
+      background: #f8f9fb;
+      border: 1px solid #e5e8ee;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .prev-memo {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .prev-val {
+      font-weight: 700;
+      color: #111111;
+    }
+    .memo-row {
       display: flex;
       gap: 6px;
-      align-items: center;
     }
-    .memo-input {
+    .memo-row input {
       flex: 1;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #ffffff;
-      outline: none;
     }
-    .memo-input::placeholder {
-      color: #9aa0a6;
-    }
-    .clear-memo-btn {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: var(--sub);
-      background: #ffffff;
-      cursor: pointer;
-    }
-    .backup-bar {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+    .footer-btns {
       display: flex;
+      gap: 8px;
       justify-content: center;
-      gap: 10px;
+      margin-top: 20px;
       flex-wrap: wrap;
-    }
-    .backup-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      color: var(--text);
-      cursor: pointer;
     }
     .empty {
       text-align: center;
-      color: var(--sub);
-      padding: 36px 12px;
+      color: #666;
+      padding: 28px 10px;
       font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>問題集カウントダウン</h1>
-    </header>
+  <div class="wrap">
+    <h1>問題集カウントダウン</h1>
 
-    <div class="add-box">
-      <input type="text" id="bookTitle" placeholder="問題集名（例：良問の風 物理）" />
-      <input type="number" id="bookTotal" placeholder="問題数" min="1" inputmode="numeric" />
-      <button class="add-btn" onclick="addBook()">追加</button>
-      <div class="add-due-row">
-        <span>締切日（任意）</span>
-        <input type="date" id="bookDue" />
+    <div class="panel">
+      <div class="row">
+        <input type="text" id="newTitle" class="title-in" placeholder="問題集名" />
+        <input type="number" id="newTotal" class="num-in" placeholder="問題数" min="1" />
+        <button type="button" class="btn" id="addBtn">追加</button>
+      </div>
+      <div class="row">
+        <span style="font-size:13px;color:#555;align-self:center;">締切日：</span>
+        <input type="date" id="newDue" />
       </div>
     </div>
 
-    <div class="list" id="bookList"></div>
+    <div id="listArea"></div>
 
-    <div class="backup-bar">
-      <button class="backup-btn" onclick="exportData()">バックアップ保存</button>
-      <button class="backup-btn" onclick="document.getElementById('importFile').click()">バックアップ復元</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    <div class="footer-btns">
+      <button type="button" class="btn sub sm" id="exportBtn">バックアップ保存</button>
+      <button type="button" class="btn sub sm" id="importTriggerBtn">バックアップ復元</button>
+      <input type="file" id="importInput" accept=".json,application/json" style="display:none;" />
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "study_countdown_books_v2";
-    let books = [];
+    (function () {
+      var STORAGE_KEY = "mondai_countdown_v3";
+      var books = [];
 
-    function loadBooks() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          books = JSON.parse(raw);
-        }
-      } catch (e) {
-        books = [];
-      }
-    }
-
-    function saveBooks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-    }
-
-    function formatTime(date) {
-      const m = date.getMonth() + 1;
-      const d = date.getDate();
-      const hh = String(date.getHours()).padStart(2, "0");
-      const mm = String(date.getMinutes()).padStart(2, "0");
-      return `${m}/${d} ${hh}:${mm}`;
-    }
-
-    function getDueBadge(dueStr) {
-      if (!dueStr) return "";
-      const parts = dueStr.split("-").map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return "";
-
-      const today = new Date();
-      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const dueStart = new Date(parts[0], parts[1] - 1, parts[2]);
-      const diffDays = Math.round((dueStart - todayStart) / (1000 * 60 * 60 * 24));
-
-      if (diffDays < 0) {
-        return `<span class="days-badge overdue">締切超過 ${Math.abs(diffDays)}日</span>`;
-      }
-      if (diffDays === 0) {
-        return `<span class="days-badge urgent">今日が締切</span>`;
-      }
-      if (diffDays <= 3) {
-        return `<span class="days-badge urgent">あと ${diffDays}日</span>`;
-      }
-      return `<span class="days-badge">あと ${diffDays}日</span>`;
-    }
-
-    function addBook() {
-      const titleEl = document.getElementById("bookTitle");
-      const totalEl = document.getElementById("bookTotal");
-      const dueEl = document.getElementById("bookDue");
-
-      const title = titleEl.value.trim();
-      const total = parseInt(totalEl.value, 10);
-      const dueDate = dueEl.value || "";
-
-      if (!title || isNaN(total) || total <= 0) {
-        alert("問題集名と1以上の問題数を入力してください");
-        return;
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      books.unshift({
-        id: Date.now().toString(),
-        title,
-        total,
-        remain: total,
-        dueDate,
-        currentMemo: "",
-        lastMemo: "",
-        lastUpdated: ""
-      });
-
-      titleEl.value = "";
-      totalEl.value = "";
-      dueEl.value = "";
-      saveBooks();
-      render();
-    }
-
-    function updateDueDate(id, value) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      book.dueDate = value || "";
-      saveBooks();
-      render();
-    }
-
-    function clearDueDate(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      book.dueDate = "";
-      saveBooks();
-      render();
-    }
-
-    function updateCurrentMemo(id, value) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      book.currentMemo = value;
-      saveBooks();
-    }
-
-    function clearCurrentMemo(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      book.currentMemo = "";
-      saveBooks();
-      render();
-    }
-
-    function stepDown(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-
-      if (book.remain > 0) {
-        book.remain -= 1;
-      }
-
-      const memoText = (book.currentMemo || "").trim();
-      if (memoText !== "") {
-        book.lastMemo = memoText;
-      }
-      book.lastUpdated = formatTime(new Date());
-      book.currentMemo = "";
-
-      saveBooks();
-      render();
-    }
-
-    function stepUp(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      if (book.remain < book.total) {
-        book.remain += 1;
-        saveBooks();
-        render();
-      }
-    }
-
-    function deleteBook(id) {
-      const book = books.find(b => b.id === id);
-      if (!book) return;
-      if (confirm(`「${book.title}」を削除しますか？`)) {
-        books = books.filter(b => b.id !== id);
-        saveBooks();
-        render();
-      }
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(books, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `study-countdown-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
+      function load() {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed)) {
-            books = parsed;
-            saveBooks();
-            render();
-            alert("バックアップを復元しました");
-          } else {
-            alert("ファイル形式が正しくありません");
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) books = parsed;
           }
-        } catch (err) {
-          alert("読み込みに失敗しました");
+        } catch (e) {
+          books = [];
         }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function render() {
-      const listEl = document.getElementById("bookList");
-      if (books.length === 0) {
-        listEl.innerHTML = `<div class="empty">上の欄から問題集と問題数を追加してください</div>`;
-        return;
       }
 
-      listEl.innerHTML = books.map(book => {
-        const done = Math.max(0, book.total - book.remain);
-        const percent = book.total > 0 ? Math.min(100, Math.round((done / book.total) * 100)) : 0;
-        const lastInfo = book.lastMemo
-          ? `<span class="last-text">${escapeHtml(book.lastMemo)}</span>`
-          : `<span>（メモなしで −1）</span>`;
-        const timeInfo = book.lastUpdated ? `<span>${escapeHtml(book.lastUpdated)}</span>` : "";
-        const dueBadge = getDueBadge(book.dueDate);
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        } catch (e) {}
+      }
 
-        return `
-          <div class="card">
-            <div class="card-top">
-              <div class="title">${escapeHtml(book.title)}</div>
-              <button class="delete-btn" onclick="deleteBook('${book.id}')">削除</button>
-            </div>
+      function nowLabel() {
+        var d = new Date();
+        var m = d.getMonth() + 1;
+        var day = d.getDate();
+        var h = ("0" + d.getHours()).slice(-2);
+        var min = ("0" + d.getMinutes()).slice(-2);
+        return m + "/" + day + " " + h + ":" + min;
+      }
 
-            <div class="due-row">
-              <div class="due-left">
-                <span>締切</span>
-                <input
-                  type="date"
-                  class="due-input"
-                  value="${escapeHtml(book.dueDate || "")}"
-                  onchange="updateDueDate('${book.id}', this.value)"
-                />
-                ${book.dueDate ? `<button class="clear-due-btn" onclick="clearDueDate('${book.id}')">解除</button>` : ""}
-              </div>
-              ${dueBadge}
-            </div>
+      function dueBadgeHtml(dueStr) {
+        if (!dueStr) return "";
+        var p = dueStr.split("-");
+        if (p.length !== 3) return "";
+        var y = parseInt(p[0], 10);
+        var m = parseInt(p[1], 10) - 1;
+        var d = parseInt(p[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return "";
 
-            <div class="count-row">
-              <div class="count-display">
-                <span class="remain-label">残り</span>
-                <span class="remain-num">${book.remain}</span>
-                <span class="total-num">/ ${book.total} 問</span>
-              </div>
-              <div class="btn-group">
-                <button class="step-btn" onclick="stepUp('${book.id}')">+1</button>
-                <button class="step-btn minus" onclick="stepDown('${book.id}')">−1</button>
-              </div>
-            </div>
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var target = new Date(y, m, d);
+        var diff = Math.round((target.getTime() - today.getTime()) / 86400000);
 
-            <div class="progress-bar">
-              <div class="progress-fill" style="width: ${percent}%"></div>
-            </div>
+        if (diff < 0) return '<span class="badge over">超過 ' + Math.abs(diff) + '日</span>';
+        if (diff === 0) return '<span class="badge warn">今日まで</span>';
+        if (diff <= 3) return '<span class="badge warn">あと ' + diff + '日</span>';
+        return '<span class="badge">あと ' + diff + '日</span>';
+      }
 
-            <div class="memo-area">
-              <div class="last-record">
-                <div><span class="last-badge">前回</span>${lastInfo}</div>
-                ${timeInfo}
-              </div>
-              <div class="memo-input-row">
-                <input
-                  type="text"
-                  class="memo-input"
-                  placeholder="今解いてる番号（例：問15 / p.32）"
-                  value="${escapeHtml(book.currentMemo || "")}"
-                  oninput="updateCurrentMemo('${book.id}', this.value)"
-                />
-                <button class="clear-memo-btn" onclick="clearCurrentMemo('${book.id}')">消す</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+      function render() {
+        var area = document.getElementById("listArea");
+        if (!area) return;
 
-    loadBooks();
-    render();
-  </script>
-</body>
-</html>
+        if (!books.length) {
+          area.innerHTML = '<div class="empty">上の欄から問題集を追加してください</div>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < books.length; i++) {
+          var b = books[i];
+          var total = b.total > 0 ? b.total : 1;
+          var remain = b.remain >= 0 ? b.remain : 0;
+          var done = Math.max(0, total - remain);
+          var pct = Math.min(100, Math.round((done / total) * 100));
+
+          var prevText = b.lastMemo
+            ? '<span class="prev-val">' + esc(b.lastMemo) + '</span>' + (b.lastTime ? " （" + esc(b.lastTime) + "）" : "")
+            : "（まだ記録なし）";
+
+          html += '<div class="card">';
+          html += '  <div class="card-head">';
+          html += '    <div class="book-name">' + esc(b.title) + '</div>';
+          html += '    <button type="button" class="btn sub sm" data-action="del" data-id="' + esc(b.id) + '">削除</button>';
+          html += '  </div>';
+
+          html += '  <div class="due-line">';
+          html += '    <div>締切 <input type="date" data-action="due" data-id="' + esc(b.id) + '" value="' + esc(b.due || "") + '" />';
+          if (b.due) {
+            html += ' <button type="button" class="btn sub sm" data-action="cleardue" data-id="' + esc(b.id) + '">解除</button>';
+          }
+          html += '    </div>';
+          html += '    <div>' + dueBadgeHtml(b.due) + '</div>';
+          html += '  </div>';
+
+          html += '  <div class="count-line">';
+          html += '    <div>残り<span class="remain">' + remain + '</span>/ ' + total + '問</div>';
+          html += '    <div>';
+          html += '      <button type="button" class="btn sub" data-action="plus" data-id="' + esc(b.id) + '">+1</button> ';
+          html += '      <button type="button" class="btn" data-action="minus" data-id="' + esc(b.id) + '">-1</button>';
+          html += '    </div>';
+          html += '  </div>';
+
+          html += '  <div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;"></div></div>';
+
+          html += '  <div class="memo-box">';
+          html += '    <div class="prev-memo">前回押したときのメモ：' + prevText + '</div>';
+          html += '    <div class="memo-row">';
+          html += '      <input type="text" data-action="memo" data-id="' + esc(b.id) + '" placeholder="今解いてる番号（例：問12）" value="' + esc(b.memo || "") + '" />';
+          html += '      <button type="button" class="btn sub sm" data-action="clearmemo" data-id="' + esc(b.id) + '">消す</button>';
+          html += '    </div>';
+          html += '  </div>';
+          html += '</div>';
+        }
+
+        area.innerHTML = html;
+      }
+
+      function findBook(id) {
+        for (var i = 0; i < books.length; i++) {
+          if (books[i].id === id) return books[i];
+        }
+        return null;
+      }
+
+      document.getElementById("addBtn").addEventListener("click", function () {
+        var titleEl = document.getElementById("newTitle");
+        var totalEl = document.getElementById("newTotal");
+        var dueEl = document.getElementById("newDue");
+
+        var title = (
