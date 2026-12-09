@@ -1,728 +1,497 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>問題集カウントダウン ToDo</title>
-    <!-- Tailwind CSS の読み込み -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts (Noto Sans JP) の読み込み -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f8fafc; /* slate-50 */
-            color: #1e293b; /* slate-800 */
-        }
-        /* ボタン押下時の心地よいアニメーション */
-        .btn-press:active {
-            transform: scale(0.95);
-        }
-        /* 数字のポップアニメーション */
-        @keyframes popNumber {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.25); color: #4f46e5; }
-            100% { transform: scale(1); }
-        }
-        .animate-pop {
-            animation: popNumber 0.25s ease-out;
-        }
-        /* プログレスバーの滑らかなアニメーション */
-        .progress-transition {
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>問題集カウントダウン</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1c1e21;
+      --sub: #65676b;
+      --border: #e4e6eb;
+      --accent: #111111;
+      --accent-text: #ffffff;
+      --pill-bg: #f0f2f5;
+      --danger: #d93025;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 16px 14px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .add-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .add-box input[type="text"] {
+      flex: 1 1 180px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    .add-box input[type="number"] {
+      width: 96px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    .add-box button {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--sub);
+      font-size: 13px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .count-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .count-display {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .remain-label {
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .remain-num {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .total-num {
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .step-btn {
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-btn.minus {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      padding: 10px 18px;
+    }
+    .step-btn:active {
+      transform: scale(0.97);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--pill-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .memo-area {
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .last-record {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--sub);
+      gap: 8px;
+    }
+    .last-badge {
+      display: inline-block;
+      background: #e9ecef;
+      color: #212529;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    .last-text {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .memo-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .memo-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+      outline: none;
+    }
+    .memo-input::placeholder {
+      color: #9aa0a6;
+    }
+    .clear-memo-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--sub);
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .backup-bar {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .backup-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .empty {
+      text-align: center;
+      color: var(--sub);
+      padding: 36px 12px;
+      font-size: 14px;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- ヘッダー -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
-                    <!-- 本・チェックアイコン SVG -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">問題集カウントダウン</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">1問ずつ減らして目標達成を目指そう！</p>
-                </div>
-            </div>
-            <!-- 全体サマリーバッジ -->
-            <div id="global-summary" class="text-right">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                    残り合計: <span id="total-remaining-count" class="text-base font-black">0</span> 問
-                </span>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <h1>問題集カウントダウン</h1>
     </header>
 
-    <!-- メインコンテンツ -->
-    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
-
-        <!-- タスク登録フォームカード -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-            <h2 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-                新しい問題集・ノルマを追加
-            </h2>
-            <form id="add-task-form" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                    <!-- 問題集・項目名 -->
-                    <div class="sm:col-span-6">
-                        <label for="task-title" class="block text-xs font-bold text-slate-600 mb-1.5">
-                            問題集・項目名 <span class="text-rose-500">*</span>
-                        </label>
-                        <input type="text" id="task-title" required placeholder="例：物理 重要問題集 第1章"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                    </div>
-
-                    <!-- 総問題数 -->
-                    <div class="sm:col-span-3">
-                        <label for="task-total" class="block text-xs font-bold text-slate-600 mb-1.5">
-                            総問題数 <span class="text-rose-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <input type="number" id="task-total" required min="1" max="9999" placeholder="50"
-                                class="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                            <span class="absolute right-3 top-2.5 text-sm text-slate-400 font-medium">問</span>
-                        </div>
-                    </div>
-
-                    <!-- 期限 -->
-                    <div class="sm:col-span-3">
-                        <label for="task-deadline" class="block text-xs font-bold text-slate-600 mb-1.5">
-                            期限（任意）
-                        </label>
-                        <input type="date" id="task-deadline"
-                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                    </div>
-                </div>
-
-                <div class="flex justify-end pt-1">
-                    <button type="submit"
-                        class="w-full sm:w-auto btn-press bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                        </svg>
-                        リストに追加する
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- フィルター＆並び替えバー -->
-        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <!-- ステータスフィルタータブ -->
-            <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
-                <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm cursor-pointer">
-                    すべて (<span id="count-all">0</span>)
-                </button>
-                <button type="button" data-filter="active" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
-                    進行中 (<span id="count-active">0</span>)
-                </button>
-                <button type="button" data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
-                    完了済み (<span id="count-completed">0</span>)
-                </button>
-            </div>
-
-            <!-- 並び替えセレクト -->
-            <div class="flex items-center gap-2 self-end sm:self-auto">
-                <label for="sort-select" class="text-xs font-bold text-slate-500">並び替え:</label>
-                <select id="sort-select" class="bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
-                    <option value="deadline">期限が近い順</option>
-                    <option value="newest">追加が新しい順</option>
-                    <option value="oldest">追加が古い順</option>
-                    <option value="remaining">残り問題数が多い順</option>
-                </select>
-            </div>
-        </section>
-
-        <!-- タスクリストコンテナ -->
-        <section id="task-list" class="space-y-4">
-            <!-- JavaScriptでここにカードが描画されます -->
-        </section>
-
-        <!-- 空状態（タスクが0件のときの表示） -->
-        <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-            <div class="mx-auto w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                </svg>
-            </div>
-            <h3 class="text-base font-bold text-slate-700 mb-1" id="empty-title">リストに項目がありません</h3>
-            <p class="text-xs sm:text-sm text-slate-500" id="empty-desc">上のフォームから問題集と問題数を登録してみましょう！</p>
-        </div>
-
-    </main>
-
-    <!-- フッター -->
-    <footer class="py-6 text-center text-xs text-slate-400">
-        データはブラウザ内に自動保存されます
-    </footer>
-
-    <!-- カスタム確認モーダル（alert/confirmの代わり） -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 transform transition-all">
-            <div class="flex items-center gap-3 text-rose-600 mb-3">
-                <div class="bg-rose-100 p-2 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                </div>
-                <h3 class="text-base font-bold text-slate-800">項目の削除</h3>
-            </div>
-            <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                「<span id="modal-task-name" class="font-bold text-slate-800"></span>」をリストから削除してもよろしいですか？
-            </p>
-            <div class="flex items-center justify-end gap-2.5">
-                <button type="button" id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
-                    キャンセル
-                </button>
-                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">
-                    削除する
-                </button>
-            </div>
-        </div>
+    <div class="add-box">
+      <input type="text" id="bookTitle" placeholder="問題集名（例：良問の風 物理）" />
+      <input type="number" id="bookTotal" placeholder="問題数" min="1" inputmode="numeric" />
+      <button onclick="addBook()">追加</button>
     </div>
 
-    <!-- トースト通知 -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
-            <span id="toast-icon" class="text-emerald-400">✓</span>
-            <span id="toast-message">保存しました</span>
-        </div>
+    <div class="list" id="bookList"></div>
+
+    <div class="backup-bar">
+      <button class="backup-btn" onclick="exportData()">バックアップ保存</button>
+      <button class="backup-btn" onclick="document.getElementById('importFile').click()">バックアップ復元</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
     </div>
+  </div>
 
-    <script>
-        /**
-         * 問題集カウントダウン ToDo アプリケーション
-         * ローカルストレージへの自動保存、カウントダウン、期限管理、フィルター・並び替え機能を提供
-         */
-        document.addEventListener('DOMContentLoaded', () => {
-            // ローカルストレージのキー
-            const STORAGE_KEY = 'study_countdown_todo_tasks_v1';
-            const INIT_FLAG_KEY = 'study_countdown_todo_initialized_v1';
+  <script>
+    const STORAGE_KEY = "study_countdown_books_v2";
+    let books = [];
 
-            // アプリの状態
-            let tasks = [];
-            let currentFilter = 'all'; // 'all' | 'active' | 'completed'
-            let currentSort = 'deadline'; // 'deadline' | 'newest' | 'oldest' | 'remaining'
-            let taskToDeleteId = null;
-            let lastUpdatedTaskId = null;
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          books = JSON.parse(raw);
+        }
+      } catch (e) {
+        books = [];
+      }
+    }
 
-            // DOM要素の取得
-            const form = document.getElementById('add-task-form');
-            const titleInput = document.getElementById('task-title');
-            const totalInput = document.getElementById('task-total');
-            const deadlineInput = document.getElementById('task-deadline');
-            const taskListEl = document.getElementById('task-list');
-            const emptyStateEl = document.getElementById('empty-state');
-            const emptyTitleEl = document.getElementById('empty-title');
-            const emptyDescEl = document.getElementById('empty-desc');
-            const totalRemainingEl = document.getElementById('total-remaining-count');
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            const sortSelect = document.getElementById('sort-select');
+    function saveBooks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
 
-            // カウント表示バッジ
-            const countAllEl = document.getElementById('count-all');
-            const countActiveEl = document.getElementById('count-active');
-            const countCompletedEl = document.getElementById('count-completed');
+    function formatTime(date) {
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      return `${m}/${d} ${hh}:${mm}`;
+    }
 
-            // モーダル関連要素
-            const confirmModal = document.getElementById('confirm-modal');
-            const modalTaskName = document.getElementById('modal-task-name');
-            const modalCancelBtn = document.getElementById('modal-cancel-btn');
-            const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+    function addBook() {
+      const titleEl = document.getElementById("bookTitle");
+      const totalEl = document.getElementById("bookTotal");
+      const title = titleEl.value.trim();
+      const total = parseInt(totalEl.value, 10);
 
-            // トースト通知要素
-            const toastEl = document.getElementById('toast');
-            const toastMsgEl = document.getElementById('toast-message');
-            let toastTimer = null;
+      if (!title || isNaN(total) || total <= 0) {
+        alert("問題集名と1以上の問題数を入力してください");
+        return;
+      }
 
-            /**
-             * トースト通知を表示する関数
-             */
-            function showToast(message) {
-                toastMsgEl.textContent = message;
-                toastEl.classList.remove('translate-y-20', 'opacity-0');
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toastEl.classList.add('translate-y-20', 'opacity-0');
-                }, 2200);
-            }
+      books.unshift({
+        id: Date.now().toString(),
+        title,
+        total,
+        remain: total,
+        currentMemo: "",
+        lastMemo: "",
+        lastUpdated: ""
+      });
 
-            /**
-             * データの読み込みと初回サンプルデータの生成
-             */
-            function loadTasks() {
-                try {
-                    const saved = localStorage.getItem(STORAGE_KEY);
-                    const isInitialized = localStorage.getItem(INIT_FLAG_KEY);
+      titleEl.value = "";
+      totalEl.value = "";
+      saveBooks();
+      render();
+    }
 
-                    if (saved) {
-                        tasks = JSON.parse(saved);
-                    } else if (!isInitialized) {
-                        // 初回アクセス時のみ使い方がわかるサンプルデータを1件追加
-                        const sampleDate = new Date();
-                        sampleDate.setDate(sampleDate.getDate() + 5);
-                        const yyyy = sampleDate.getFullYear();
-                        const mm = String(sampleDate.getMonth() + 1).padStart(2, '0');
-                        const dd = String(sampleDate.getDate()).padStart(2, '0');
+    function updateCurrentMemo(id, value) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      book.currentMemo = value;
+      saveBooks();
+    }
 
-                        tasks = [
-                            {
-                                id: 'sample-' + Date.now(),
-                                title: '【サンプル】英単語帳 1〜100番',
-                                total: 100,
-                                remaining: 35,
-                                deadline: `${yyyy}-${mm}-${dd}`,
-                                createdAt: Date.now()
-                            }
-                        ];
-                        saveTasks();
-                        localStorage.setItem(INIT_FLAG_KEY, 'true');
-                    }
-                } catch (e) {
-                    console.error('データの読み込みに失敗しました:', e);
-                    tasks = [];
-                }
-            }
+    function clearCurrentMemo(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      book.currentMemo = "";
+      saveBooks();
+      render();
+    }
 
-            /**
-             * データをローカルストレージへ保存
-             */
-            function saveTasks() {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-                    localStorage.setItem(INIT_FLAG_KEY, 'true');
-                } catch (e) {
-                    console.error('データの保存に失敗しました:', e);
-                }
-            }
+    function stepDown(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
 
-            /**
-             * 期限日（YYYY-MM-DD）から残り日数と表示用バッジ情報を計算する
-             */
-            function getDeadlineInfo(deadlineStr, isCompleted) {
-                if (!deadlineStr) {
-                    return {
-                        hasDeadline: false,
-                        formattedDate: '期限なし',
-                        badgeText: '',
-                        badgeClass: '',
-                        diffDays: Infinity
-                    };
-                }
+      if (book.remain > 0) {
+        book.remain -= 1;
+      }
 
-                // ローカルタイムゾーンで日付のみを比較
-                const [year, month, day] = deadlineStr.split('-').map(Number);
-                const targetDate = new Date(year, month - 1, day);
-                const now = new Date();
-                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const memoText = (book.currentMemo || "").trim();
+      if (memoText !== "") {
+        book.lastMemo = memoText;
+        book.lastUpdated = formatTime(new Date());
+      } else {
+        book.lastUpdated = formatTime(new Date());
+      }
 
-                const diffTime = targetDate.getTime() - today.getTime();
-                const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-                const formattedDate = `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')} まで`;
+      // 1問進めるたびに現在のメモ欄をリセット
+      book.currentMemo = "";
 
-                if (isCompleted) {
-                    return {
-                        hasDeadline: true,
-                        formattedDate,
-                        badgeText: '達成済み',
-                        badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-                        diffDays
-                    };
-                }
+      saveBooks();
+      render();
+    }
 
-                if (diffDays < 0) {
-                    return {
-                        hasDeadline: true,
-                        formattedDate,
-                        badgeText: `${Math.abs(diffDays)}日超過`,
-                        badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
-                        diffDays
-                    };
-                } else if (diffDays === 0) {
-                    return {
-                        hasDeadline: true,
-                        formattedDate,
-                        badgeText: '今日まで！',
-                        badgeClass: 'bg-rose-100 text-rose-700 border-rose-200 animate-pulse',
-                        diffDays
-                    };
-                } else if (diffDays <= 3) {
-                    return {
-                        hasDeadline: true,
-                        formattedDate,
-                        badgeText: `あと ${diffDays} 日`,
-                        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
-                        diffDays
-                    };
-                } else {
-                    return {
-                        hasDeadline: true,
-                        formattedDate,
-                        badgeText: `あと ${diffDays} 日`,
-                        badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
-                        diffDays
-                    };
-                }
-            }
+    function stepUp(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      if (book.remain < book.total) {
+        book.remain += 1;
+        saveBooks();
+        render();
+      }
+    }
 
-            /**
-             * HTMLエスケープ処理（XSS対策）
-             */
-            function escapeHTML(str) {
-                return str.replace(/[&<>"']/g, match => ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#39;'
-                }[match]));
-            }
+    function deleteBook(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      if (confirm(`「${book.title}」を削除しますか？`)) {
+        books = books.filter(b => b.id !== id);
+        saveBooks();
+        render();
+      }
+    }
 
-            /**
-             * タスクのフィルタリングと並び替えを実行
-             */
-            function getProcessedTasks() {
-                // 1. フィルタリング
-                let filtered = tasks.filter(task => {
-                    if (currentFilter === 'active') return task.remaining > 0;
-                    if (currentFilter === 'completed') return task.remaining === 0;
-                    return true;
-                });
+    function exportData() {
+      const blob = new Blob([JSON.stringify(books, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `study-countdown-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-                // 2. 並び替え
-                filtered.sort((a, b) => {
-                    // 「すべて」表示時は完了済みを下に回すと見やすい（期限順のとき）
-                    if (currentSort === 'deadline') {
-                        const aCompleted = a.remaining === 0;
-                        const bCompleted = b.remaining === 0;
-                        if (aCompleted !== bCompleted) {
-                            return aCompleted ? 1 : -1;
-                        }
-                        // 期限なしは後ろへ
-                        if (!a.deadline && !b.deadline) return b.createdAt - a.createdAt;
-                        if (!a.deadline) return 1;
-                        if (!b.deadline) return -1;
-                        return a.deadline.localeCompare(b.deadline);
-                    } else if (currentSort === 'newest') {
-                        return b.createdAt - a.createdAt;
-                    } else if (currentSort === 'oldest') {
-                        return a.createdAt - b.createdAt;
-                    } else if (currentSort === 'remaining') {
-                        return b.remaining - a.remaining;
-                    }
-                    return 0;
-                });
-
-                return filtered;
-            }
-
-            /**
-             * 画面全体の描画・更新を行う関数
-             */
-            function render() {
-                // サマリーとタブ件数の更新
-                const totalRemaining = tasks.reduce((sum, t) => sum + t.remaining, 0);
-                totalRemainingEl.textContent = totalRemaining.toLocaleString();
-
-                const activeCount = tasks.filter(t => t.remaining > 0).length;
-                const completedCount = tasks.filter(t => t.remaining === 0).length;
-                countAllEl.textContent = tasks.length;
-                countActiveEl.textContent = activeCount;
-                countCompletedEl.textContent = completedCount;
-
-                // フィルターボタンのアクティブ状態更新
-                filterBtns.forEach(btn => {
-                    const isSelected = btn.dataset.filter === currentFilter;
-                    if (isSelected) {
-                        btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
-                        btn.classList.remove('text-slate-600');
-                    } else {
-                        btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
-                        btn.classList.add('text-slate-600');
-                    }
-                });
-
-                const displayTasks = getProcessedTasks();
-
-                // 空状態の切り替え
-                if (displayTasks.length === 0) {
-                    taskListEl.innerHTML = '';
-                    emptyStateEl.classList.remove('hidden');
-                    if (tasks.length === 0) {
-                        emptyTitleEl.textContent = 'リストに項目がありません';
-                        emptyDescEl.textContent = '上のフォームから問題集と問題数を登録してみましょう！';
-                    } else if (currentFilter === 'active') {
-                        emptyTitleEl.textContent = '進行中の問題集はありません';
-                        emptyDescEl.textContent = 'すべての問題集が完了しています！素晴らしい！';
-                    } else {
-                        emptyTitleEl.textContent = '完了済みの問題集はまだありません';
-                        emptyDescEl.textContent = '「-1問 完了」ボタンを押して進捗を記録しましょう！';
-                    }
-                    return;
-                }
-
-                emptyStateEl.classList.add('hidden');
-
-                // カード一覧のHTML生成
-                taskListEl.innerHTML = displayTasks.map(task => {
-                    const isCompleted = task.remaining === 0;
-                    const completedProblems = task.total - task.remaining;
-                    const percentage = Math.round((completedProblems / task.total) * 100);
-                    const deadlineInfo = getDeadlineInfo(task.deadline, isCompleted);
-                    const isJustUpdated = task.id === lastUpdatedTaskId;
-
-                    // カードの枠線・背景スタイル
-                    const cardStyle = isCompleted
-                        ? 'bg-emerald-50/40 border-emerald-200'
-                        : 'bg-white border-slate-200 hover:border-indigo-200';
-
-                    // プログレスバーの色
-                    const barColor = isCompleted ? 'bg-emerald-500' : 'bg-indigo-600';
-
-                    return `
-                        <article class="rounded-2xl border ${cardStyle} p-5 shadow-sm transition-all duration-200" data-id="${task.id}">
-                            <!-- 上段：タイトル・期限・削除ボタン -->
-                            <div class="flex items-start justify-between gap-3 mb-3">
-                                <div class="space-y-1.5">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        ${isCompleted ? `
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white shadow-xs">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                                </svg>
-                                                完了！
-                                            </span>
-                                        ` : ''}
-                                        <h3 class="text-base sm:text-lg font-bold ${isCompleted ? 'text-slate-600 line-through decoration-emerald-500/60' : 'text-slate-800'} break-words">
-                                            ${escapeHTML(task.title)}
-                                        </h3>
-                                    </div>
-
-                                    <!-- 期限表示 -->
-                                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                                        <span class="inline-flex items-center gap-1 text-slate-500 font-medium">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                            ${deadlineInfo.formattedDate}
-                                        </span>
-                                        ${deadlineInfo.hasDeadline ? `
-                                            <span class="px-2 py-0.5 rounded-md font-bold border ${deadlineInfo.badgeClass}">
-                                                ${deadlineInfo.badgeText}
-                                            </span>
-                                        ` : ''}
-                                    </div>
-                                </div>
-
-                                <!-- 削除ボタン -->
-                                <button type="button" data-action="delete" data-id="${task.id}" title="この項目を削除"
-                                    class="text-slate-400 hover:text-rose-600 hover:bg-rose-50 p-2 rounded-xl transition cursor-pointer shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <!-- 中段：進捗バーと達成率 -->
-                            <div class="mb-4">
-                                <div class="flex justify-between items-end text-xs font-bold mb-1.5">
-                                    <span class="${isCompleted ? 'text-emerald-700' : 'text-slate-500'}">
-                                        達成状況: ${completedProblems} / ${task.total} 問
-                                    </span>
-                                    <span class="${isCompleted ? 'text-emerald-600' : 'text-indigo-600'} text-sm font-black">
-                                        ${percentage}%
-                                    </span>
-                                </div>
-                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                    <div class="h-full ${barColor} progress-transition rounded-full" style="width: ${percentage}%"></div>
-                                </div>
-                            </div>
-
-                            <!-- 下段：残り問題数カウント表示 & カウントダウン操作ボタン -->
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t ${isCompleted ? 'border-emerald-200/60' : 'border-slate-100'}">
-                                <!-- 残り問題数 -->
-                                <div class="flex items-baseline gap-1.5">
-                                    <span class="text-xs font-bold text-slate-500">残り</span>
-                                    <span class="text-3xl font-black tracking-tight ${isCompleted ? 'text-emerald-600' : 'text-slate-800'} ${isJustUpdated ? 'animate-pop' : ''}">
-                                        ${task.remaining}
-                                    </span>
-                                    <span class="text-sm font-bold text-slate-500">問 <span class="text-xs font-normal text-slate-400">/ 全 ${task.total} 問</span></span>
-                                </div>
-
-                                <!-- 操作ボタン群 -->
-                                <div class="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto">
-                                    <!-- +1 戻すボタン（間違えて減らした時用） -->
-                                    <button type="button" data-action="increment" data-id="${task.id}"
-                                        ${task.remaining >= task.total ? 'disabled' : ''}
-                                        title="残り問題数を1問戻す"
-                                        class="btn-press px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer">
-                                        +1
-                                    </button>
-
-                                    <!-- -1 完了メインボタン -->
-                                    <button type="button" data-action="decrement" data-id="${task.id}"
-                                        ${isCompleted ? 'disabled' : ''}
-                                        class="flex-1 sm:flex-initial btn-press px-5 py-2.5 rounded-xl text-sm font-black shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer
-                                        ${isCompleted
-                                            ? 'bg-emerald-100 text-emerald-700 cursor-default shadow-none'
-                                            : 'bg-indigo-600 hover:bg-indigo-700 text-white hover:shadow'}">
-                                        ${isCompleted ? `
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                                            </svg>
-                                            すべて完了！
-                                        ` : `
-                                            <span class="text-base leading-none">-1</span> 問 完了
-                                        `}
-                                    </button>
-                                </div>
-                            </div>
-                        </article>
-                    `;
-                }).join('');
-
-                // アニメーションフラグをリセット
-                lastUpdatedTaskId = null;
-            }
-
-            /**
-             * 新規タスク追加イベント
-             */
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const title = titleInput.value.trim();
-                const total = parseInt(totalInput.value, 10);
-                const deadline = deadlineInput.value;
-
-                if (!title || isNaN(total) || total < 1) return;
-
-                const newTask = {
-                    id: 'task-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7),
-                    title,
-                    total,
-                    remaining: total,
-                    deadline: deadline || '',
-                    createdAt: Date.now()
-                };
-
-                tasks.unshift(newTask);
-                saveTasks();
-
-                // 進行中が見やすいように、完了済みタブを開いていたら「すべて」に戻す
-                if (currentFilter === 'completed') {
-                    currentFilter = 'all';
-                }
-
-                render();
-                showToast(`「${title}」を追加しました`);
-
-                // フォームのリセット（期限は連続入力しやすいように残すかクリアするか選択できるが、ここではクリア）
-                titleInput.value = '';
-                totalInput.value = '';
-                deadlineInput.value = '';
-                titleInput.focus();
-            });
-
-            /**
-             * カード内のボタンクリックイベント（イベント委譲）
-             */
-            taskListEl.addEventListener('click', (e) => {
-                const btn = e.target.closest('button[data-action]');
-                if (!btn) return;
-
-                const action = btn.dataset.action;
-                const id = btn.dataset.id;
-                const taskIndex = tasks.findIndex(t => t.id === id);
-                if (taskIndex === -1) return;
-
-                const task = tasks[taskIndex];
-
-                if (action === 'decrement') {
-                    if (task.remaining > 0) {
-                        task.remaining -= 1;
-                        lastUpdatedTaskId = task.id;
-                        saveTasks();
-                        render();
-                        if (task.remaining === 0) {
-                            showToast(`🎉 「${task.title}」を完了しました！`);
-                        }
-                    }
-                } else if (action === 'increment') {
-                    if (task.remaining < task.total) {
-                        task.remaining += 1;
-                        lastUpdatedTaskId = task.id;
-                        saveTasks();
-                        render();
-                    }
-                } else if (action === 'delete') {
-                    // 確認モーダルを表示
-                    taskToDeleteId = id;
-                    modalTaskName.textContent = task.title;
-                    confirmModal.classList.remove('hidden');
-                    confirmModal.classList.add('flex');
-                }
-            });
-
-            /**
-             * 削除確認モーダルの操作
-             */
-            function closeModal() {
-                confirmModal.classList.add('hidden');
-                confirmModal.classList.remove('flex');
-                taskToDeleteId = null;
-            }
-
-            modalCancelBtn.addEventListener('click', closeModal);
-            confirmModal.addEventListener('click', (e) => {
-                if (e.target === confirmModal) closeModal();
-            });
-
-            modalConfirmBtn.addEventListener('click', () => {
-                if (taskToDeleteId) {
-                    const target = tasks.find(t => t.id === taskToDeleteId);
-                    tasks = tasks.filter(t => t.id !== taskToDeleteId);
-                    saveTasks();
-                    render();
-                    if (target) {
-                        showToast(`「${target.title}」を削除しました`);
-                    }
-                }
-                closeModal();
-            });
-
-            /**
-             * フィルタータブ切り替え
-             */
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    currentFilter = btn.dataset.filter;
-                    render();
-                });
-            });
-
-            /**
-             * 並び替え変更
-             */
-            sortSelect.addEventListener('change', (e) => {
-                currentSort = e.target.value;
-                render();
-            });
-
-            // 初期化実行
-            loadTasks();
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            books = parsed;
+            saveBooks();
             render();
-        });
-    </script>
+            alert("バックアップを復元しました");
+          } else {
+            alert("ファイル形式が正しくありません");
+          }
+        } catch (err) {
+          alert("読み込みに失敗しました");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const listEl = document.getElementById("bookList");
+      if (books.length === 0) {
+        listEl.innerHTML = `<div class="empty">上の欄から問題集と問題数を追加してください</div>`;
+        return;
+      }
+
+      listEl.innerHTML = books.map(book => {
+        const done = Math.max(0, book.total - book.remain);
+        const percent = book.total > 0 ? Math.min(100, Math.round((done / book.total) * 100)) : 0;
+        const lastInfo = book.lastMemo
+          ? `<span class="last-text">${escapeHtml(book.lastMemo)}</span>`
+          : `<span>（メモなしで −1）</span>`;
+        const timeInfo = book.lastUpdated ? `<span>${escapeHtml(book.lastUpdated)}</span>` : "";
+
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div class="title">${escapeHtml(book.title)}</div>
+              <button class="delete-btn" onclick="deleteBook('${book.id}')">削除</button>
+            </div>
+
+            <div class="count-row">
+              <div class="count-display">
+                <span class="remain-label">残り</span>
+                <span class="remain-num">${book.remain}</span>
+                <span class="total-num">/ ${book.total} 問</span>
+              </div>
+              <div class="btn-group">
+                <button class="step-btn" onclick="stepUp('${book.id}')">+1</button>
+                <button class="step-btn minus" onclick="stepDown('${book.id}')">−1</button>
+              </div>
+            </div>
+
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${percent}%"></div>
+            </div>
+
+            <div class="memo-area">
+              <div class="last-record">
+                <div><span class="last-badge">前回</span>${lastInfo}</div>
+                ${timeInfo}
+              </div>
+              <div class="memo-input-row">
+                <input
+                  type="text"
+                  class="memo-input"
+                  placeholder="今解いてる番号（例：問15 / p.32）"
+                  value="${escapeHtml(book.currentMemo || "")}"
+                  oninput="updateCurrentMemo('${book.id}', this.value)"
+                />
+                <button class="clear-memo-btn" onclick="clearCurrentMemo('${book.id}')">消す</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadBooks();
+    render();
+  </script>
 </body>
 </html>
