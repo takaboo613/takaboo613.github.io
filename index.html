@@ -25,7 +25,14 @@
     background: var(--bg); color: var(--ink); line-height: 1.5;
   }
   .wrap { max-width: 560px; margin: 0 auto; }
-  h1 { font-size: 20px; margin: 0 0 14px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg button {
+    border: 0; border-radius: 0; background: transparent; color: var(--sub);
+    padding: 7px 14px; font-size: 13px; font-weight: 600;
+  }
+  .seg button.on { background: var(--ink); color: var(--bg); }
   .panel, .card {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 12px; padding: 14px; margin-bottom: 12px;
@@ -64,12 +71,27 @@
   .due { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .due .left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .due input { width: auto; padding: 6px 8px; font-size: 14px; }
-  .badge { padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--track); }
+  .badge { padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--track); white-space: nowrap; }
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
   .badge.over { background: var(--over-bg); color: var(--over); }
   .badge.ok { background: var(--ok-bg); color: var(--ok); }
   .pace { font-size: 12px; color: var(--sub); margin: 6px 0 0; }
   .empty { text-align: center; color: var(--sub); padding: 28px 10px; font-size: 14px; }
+
+  /* 簡易表示 */
+  .minilist { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+  .mini { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .mini:first-child { border-top: 0; }
+  .mini.done .mname { color: var(--sub); }
+  .mini .info { min-width: 0; flex: 1; }
+  .mname { font-size: 15px; font-weight: 700; word-break: break-all; }
+  .msub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--sub); margin-top: 2px; }
+  .mlast { font-size: 12px; color: var(--accent); margin-top: 2px; word-break: break-all; }
+  .mright { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .mcount { font-size: 13px; color: var(--sub); text-align: right; font-variant-numeric: tabular-nums; }
+  .mcount b { font-size: 22px; color: var(--ink); }
+  .mright button { padding: 8px 12px; font-size: 15px; min-width: 44px; }
+
   .backup { margin-top: 20px; text-align: center; }
   .backup .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .backup p { font-size: 12px; color: var(--sub); margin: 0 0 10px; }
@@ -85,9 +107,15 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>問題集カウントダウン</h1>
+  <div class="top">
+    <h1>問題集カウントダウン</h1>
+    <div class="seg" role="group" aria-label="表示切り替え">
+      <button type="button" id="viewMini">簡易</button>
+      <button type="button" id="viewFull">詳細</button>
+    </div>
+  </div>
 
-  <div class="panel">
+  <div class="panel" id="addPanel">
     <div class="row">
       <label class="field" style="flex-basis:200px"><span>問題集の名前</span><input type="text" id="newTitle" placeholder="例：数学 青チャート" /></label>
       <label class="field" style="flex-basis:90px"><span>問題数</span><input type="number" id="newTotal" min="1" inputmode="numeric" /></label>
@@ -117,7 +145,9 @@
 (function () {
   var KEY = "mondai_countdown_v3";          // 既存データをそのまま引き継ぐ
   var BACKUP_KEY = "mondai_countdown_lastbackup";
+  var VIEW_KEY = "mondai_countdown_view";
   var books = [];
+  var view = "full";
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -133,6 +163,7 @@
       var p = JSON.parse(localStorage.getItem(KEY) || "[]");
       if (Array.isArray(p)) books = p;
     } catch (e) { books = []; }
+    try { view = localStorage.getItem(VIEW_KEY) === "mini" ? "mini" : "full"; } catch (e) {}
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(books)); } catch (e) {} }
   function nowLabel() {
@@ -145,6 +176,10 @@
     var t = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date();
     n = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     return Math.round((t - n) / 86400000);
+  }
+  function shortDate(due) {
+    var p = (due || "").split("-");
+    return p.length === 3 ? (+p[1]) + "/" + (+p[2]) : "";
   }
   function badge(b) {
     if (b.remain === 0) return '<span class="badge ok">完了</span>';
@@ -171,41 +206,77 @@
     });
   }
 
+  function renderFull(list) {
+    var h = "";
+    list.forEach(function (b) {
+      var total = b.total > 0 ? b.total : 1, remain = Math.max(0, b.remain || 0);
+      var pct = Math.min(100, Math.round((total - remain) / total * 100));
+      var id = esc(b.id);
+      h += '<div class="card">';
+      h += '<div class="head"><div class="name">' + esc(b.title) + '</div>' +
+           '<button type="button" class="sub sm" data-a="del" data-id="' + id + '">削除</button></div>';
+      if (b.lastMemo) {
+        h += '<div class="last"><small>前回、最後に解いたのは（' + esc(b.lastTime || "") + '）</small><strong>' + esc(b.lastMemo) + '</strong></div>';
+      } else {
+        h += '<div class="last none"><small>前回の記録</small><strong>まだありません</strong></div>';
+      }
+      h += '<div class="count"><div>残り<span class="remain">' + remain + '</span>/ ' + total + '問</div>' +
+           '<div class="btns"><button type="button" class="sub" data-a="plus" data-id="' + id + '" aria-label="1問戻す">+1</button>' +
+           '<button type="button" data-a="minus" data-id="' + id + '" aria-label="1問解いた">-1</button></div></div>';
+      h += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+      h += '<div class="memo"><label class="field"><span>いま解き終えた番号（-1 を押すと「前回」に記録）</span>' +
+           '<input type="text" data-a="memo" data-id="' + id + '" placeholder="例：問12" value="' + esc(b.memo || "") + '" /></label>' +
+           '<button type="button" class="sub sm" data-a="clearmemo" data-id="' + id + '">消す</button></div>';
+      h += '<p class="hint">空欄のまま -1 を押すと、前回の記録はそのまま残ります。</p>';
+      h += '<div class="due"><div class="left">期限 <input type="date" data-a="due" data-id="' + id + '" value="' + esc(b.due || "") + '" />' +
+           (b.due ? '<button type="button" class="sub sm" data-a="cleardue" data-id="' + id + '">解除</button>' : "") +
+           '</div>' + badge(b) + '</div>';
+      h += pace(b);
+      h += '</div>';
+    });
+    return h;
+  }
+
+  function renderMini(list) {
+    var h = '<div class="minilist">';
+    list.forEach(function (b) {
+      var total = b.total > 0 ? b.total : 1, remain = Math.max(0, b.remain || 0);
+      var id = esc(b.id);
+      h += '<div class="mini' + (remain === 0 ? " done" : "") + '">';
+      h += '<div class="info"><div class="mname">' + esc(b.title) + '</div>';
+      h += '<div class="msub">' + (b.due ? '期限 ' + shortDate(b.due) + ' ' : '期限なし ') + badge(b) + '</div>';
+      if (b.lastMemo) h += '<div class="mlast">前回：' + esc(b.lastMemo) + '</div>';
+      h += '</div>';
+      h += '<div class="mright"><div class="mcount">残り<br><b>' + remain + '</b>/' + total + '</div>' +
+           '<button type="button" class="sub" data-a="plus" data-id="' + id + '" aria-label="1問戻す">+1</button>' +
+           '<button type="button" data-a="minus" data-id="' + id + '" aria-label="1問解いた">-1</button></div>';
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+
   function render() {
+    $("viewMini").className = view === "mini" ? "on" : "";
+    $("viewFull").className = view === "full" ? "on" : "";
+    $("addPanel").hidden = view === "mini";
     var area = $("list");
-    if (!books.length) { area.innerHTML = '<div class="empty">上の欄から問題集を追加してください</div>'; }
-    else {
-      var h = "", list = sorted();
-      list.forEach(function (b) {
-        var total = b.total > 0 ? b.total : 1, remain = Math.max(0, b.remain || 0);
-        var pct = Math.min(100, Math.round((total - remain) / total * 100));
-        var id = esc(b.id);
-        h += '<div class="card">';
-        h += '<div class="head"><div class="name">' + esc(b.title) + '</div>' +
-             '<button type="button" class="sub sm" data-a="del" data-id="' + id + '">削除</button></div>';
-        if (b.lastMemo) {
-          h += '<div class="last"><small>前回、最後に解いたのは（' + esc(b.lastTime || "") + '）</small><strong>' + esc(b.lastMemo) + '</strong></div>';
-        } else {
-          h += '<div class="last none"><small>前回の記録</small><strong>まだありません</strong></div>';
-        }
-        h += '<div class="count"><div>残り<span class="remain">' + remain + '</span>/ ' + total + '問</div>' +
-             '<div class="btns"><button type="button" class="sub" data-a="plus" data-id="' + id + '" aria-label="1問戻す">+1</button>' +
-             '<button type="button" data-a="minus" data-id="' + id + '" aria-label="1問解いた">-1</button></div></div>';
-        h += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
-        h += '<div class="memo"><label class="field"><span>いま解き終えた番号（-1 を押すと「前回」に記録）</span>' +
-             '<input type="text" data-a="memo" data-id="' + id + '" placeholder="例：問12" value="' + esc(b.memo || "") + '" /></label>' +
-             '<button type="button" class="sub sm" data-a="clearmemo" data-id="' + id + '">消す</button></div>';
-        h += '<p class="hint">空欄のまま -1 を押すと、前回の記録はそのまま残ります。</p>';
-        h += '<div class="due"><div class="left">期限 <input type="date" data-a="due" data-id="' + id + '" value="' + esc(b.due || "") + '" />' +
-             (b.due ? '<button type="button" class="sub sm" data-a="cleardue" data-id="' + id + '">解除</button>' : "") +
-             '</div>' + badge(b) + '</div>';
-        h += pace(b);
-        h += '</div>';
-      });
-      area.innerHTML = h;
+    if (!books.length) {
+      area.innerHTML = '<div class="empty">' + (view === "mini"
+        ? '問題集がありません。「詳細」表示で追加できます' : '上の欄から問題集を追加してください') + '</div>';
+    } else {
+      var list = sorted();
+      area.innerHTML = view === "mini" ? renderMini(list) : renderFull(list);
     }
     renderBackupInfo();
   }
+
+  function setView(v) {
+    view = v;
+    try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+    render();
+  }
+  $("viewMini").addEventListener("click", function () { setView("mini"); });
+  $("viewFull").addEventListener("click", function () { setView("full"); });
 
   function renderBackupInfo() {
     var el = $("backupInfo"), last = 0;
