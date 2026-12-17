@@ -33,6 +33,17 @@
     padding: 7px 14px; font-size: 13px; font-weight: 600;
   }
   .seg button.on { background: var(--ink); color: var(--bg); }
+
+  /* 合計 */
+  .summary {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .summary .nums { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .summary .big { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 0 2px; }
+  .summary .small { font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .summary .bar { margin: 8px 0 0; }
+
   .panel, .card {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 12px; padding: 14px; margin-bottom: 12px;
@@ -114,6 +125,8 @@
       <button type="button" id="viewFull">詳細</button>
     </div>
   </div>
+
+  <div class="summary" id="summary" hidden></div>
 
   <div class="panel" id="addPanel">
     <div class="row">
@@ -206,6 +219,22 @@
     });
   }
 
+  function renderSummary() {
+    var el = $("summary");
+    if (!books.length) { el.hidden = true; return; }
+    var remain = 0, total = 0;
+    books.forEach(function (b) {
+      var t = b.total > 0 ? b.total : 0;
+      total += t;
+      remain += Math.min(t, Math.max(0, b.remain || 0));
+    });
+    var pct = total > 0 ? Math.round((total - remain) / total * 100) : 0;
+    el.hidden = false;
+    el.innerHTML = '<div class="nums"><div>全体の残り<span class="big">' + remain + '</span>問</div>' +
+      '<div class="small">全 ' + total + '問 ／ ' + books.length + '冊 ／ 進捗 ' + pct + '%</div></div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+  }
+
   function renderFull(list) {
     var h = "";
     list.forEach(function (b) {
@@ -259,6 +288,7 @@
     $("viewMini").className = view === "mini" ? "on" : "";
     $("viewFull").className = view === "full" ? "on" : "";
     $("addPanel").hidden = view === "mini";
+    renderSummary();
     var area = $("list");
     if (!books.length) {
       area.innerHTML = '<div class="empty">' + (view === "mini"
